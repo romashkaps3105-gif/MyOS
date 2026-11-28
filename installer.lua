@@ -2,7 +2,7 @@
 local internet = require("internet")
 local fs = require("filesystem")
 
-local repo = "https://raw.githubusercontent.com/ТвойНик/MyOS/main"
+local repo = "https://raw.githubusercontent.com/romashkaps3105-gif/MyOS/main"
 
 -- список файлов: путь в репозитории
 local files = {
