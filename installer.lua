@@ -1,31 +1,36 @@
 local repo = "https://raw.githubusercontent.com/romaskaps3105-gif/MyOS/main/"
 
 local files = {
-  {src = "init.lua",  dst = "/init.lua"},
-  {src = "net.lua",   dst = "/net.lua"},
-  {src = "shell.lua", dst = "/shell.lua"}
+  {src = "init.lua",  dst = "/myos/init.lua"},
+  {src = "net.lua",   dst = "/myos/net.lua"},
+  {src = "shell.lua", dst = "/myos/shell.lua"}
 }
 
 local fs = require("filesystem")
-fs.makeDirectory("/tmp")
+local internet = require("internet")
+fs.makeDirectory("/myos")
 
 for _, f in ipairs(files) do
   print("Загрузка " .. f.src .. " ...")
-  local ok, err = pcall(function()
-    local internet = require("internet")
+  local ok, data = pcall(function()
     local handle = internet.request(repo .. f.src)
-    local data = ""
-    for chunk in handle do data = data .. chunk end
+    local buf = ""
+    for chunk in handle do buf = buf .. chunk end
+    return buf
+  end)
+  if ok then
     local file = io.open(f.dst, "w")
     file:write(data)
     file:close()
-  end)
-  if ok then
     print("  успешно")
   else
-    print("  ОШИБКА: " .. tostring(err))
+    print("  ОШИБКА: " .. tostring(data))
   end
 end
 
-print("Установка завершена. Введи reboot.")
+fs.makeDirectory("/autorun")
+local autorun = io.open("/autorun/99-myos.lua", "w")
+autorun:write('dofile("/myos/init.lua")\n')
+autorun:close()
 
+print("Готово. Введи reboot.")
