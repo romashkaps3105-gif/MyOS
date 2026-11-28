@@ -1,54 +1,31 @@
--- installer.lua: запускается из OpenOS, качает MyOS с GitHub на диск
-local internet = require("internet")
-local fs = require("filesystem")
+local repo = "https://raw.githubusercontent.com/romaskaps3105-gif/MyOS/main/"
 
-local repo = "https://raw.githubusercontent.com/romashkaps3105-gif/MyOS/main"
-
--- список файлов: путь в репозитории
 local files = {
-  "system/init.lua",
-  "system/net.lua",
-  "system/shell.lua",
+  {src = "init.lua",  dst = "/init.lua"},
+  {src = "net.lua",   dst = "/net.lua"},
+  {src = "shell.lua", dst = "/shell.lua"}
 }
 
-local failed = {}
+local fs = require("filesystem")
+fs.makeDirectory("/tmp")
 
-print("Установка MyOS...")
-
-for _, path in ipairs(files) do
-  local url = repo .. "/" .. path
-  io.write("Загрузка " .. path .. " ... ")
-
-  local ok, handle = pcall(internet.request, url)
-  if not ok or not handle then
-    print("ОШИБКА соединения")
-    table.insert(failed, path)
+for _, f in ipairs(files) do
+  print("Загрузка " .. f.src .. " ...")
+  local ok, err = pcall(function()
+    local internet = require("internet")
+    local handle = internet.request(repo .. f.src)
+    local data = ""
+    for chunk in handle do data = data .. chunk end
+    local file = io.open(f.dst, "w")
+    file:write(data)
+    file:close()
+  end)
+  if ok then
+    print("  успешно")
   else
-    local body = {}
-    for chunk in handle do
-      table.insert(body, chunk)
-    end
-    body = table.concat(body)
-
-    if body:find("404: Not Found") then
-      print("не найден (404)")
-      table.insert(failed, path)
-    else
-      local dest = "/" .. path
-      fs.makeDirectory(fs.path(dest))
-      local f = io.open(dest, "w")
-      f:write(body)
-      f:close()
-      print("OK (" .. #body .. " байт)")
-    end
+    print("  ОШИБКА: " .. tostring(err))
   end
 end
 
-if #failed > 0 then
-  print("Не удалось скачать: " .. table.concat(failed, ", "))
-  return
-end
+print("Установка завершена. Введи reboot.")
 
-print("Готово! Перезагрузка...")
-os.sleep(1)
-computer.shutdown(true) -- true = перезагрузка
