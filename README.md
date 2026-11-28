@@ -1,36 +1,29 @@
-# MyOS — своя операционная система для OpenComputers
+# MyOS
 
-Минимальная ОС для мода OpenComputers с выходом в интернет через интернет-карту.
+Моя операционная система для OpenComputers (Minecraft).
 
 ## Установка
 
-1. Соберите компьютер 3 уровня: CPU 3, RAM 3.5 x2, видеокарта 3, жёсткий диск,
-   **интернет-карта**, EEPROM, монитор и клавиатура.
-2. Поставьте дискету OpenOS, введите `install` и подтвердите установку.
-3. После перезагрузки выполните одну команду (замените ТвойНик на свой):
+1. Установи OpenOS на жёсткий диск игрового компьютера (стандартный установщик OpenComputers).
+2. Убедись, что в компьютере есть интернет-карта.
+3. В консоли OpenOS введи:
 
 ```
-wget -f https://raw.githubusercontent.com/romashkaps3105-gif/MyOS/main/installer/installer.lua /tmp/inst.lua && /tmp/inst.lua
+wget -f https://raw.githubusercontent.com/romaskaps3105-gif/MyOS/main/installer.lua /tmp/inst.lua
+/tmp/inst.lua
+reboot
 ```
 
-4. Компьютер перезагрузится и загрузится уже в MyOS.
+4. После перезагрузки загрузится MyOS.
 
-## Структура
+## Файлы
 
-```
-installer.lua   установщик (запускается из OpenOS)
-init.lua           точка входа ОС (главный цикл)
-net.lua            обёртка интернет-карты (HTTP + TCP)
-shell.lua          простая консоль: help, net, ping, exit
-BIOS.lua                  опциональный BIOS для EEPROM (сетевая загрузка)
-```
+- `installer.lua` — установщик: скачивает файлы системы в папку /myos и прописывает автозапуск
+- `init.lua` — точка входа системы
+- `net.lua` — обёртка интернет-карты (HTTP-запросы, TCP-сокеты)
+- `shell.lua` — консоль с командами help, ls, cat, net, ping, exit
 
-## Проверка сети из OpenOS (до установки)
+## Обновление системы
 
-```
-lua
-> print(component.isAvailable("internet"))
-```
-
-Должно вывести `true`. Если `false` — карта не вставлена или HTTP отключён
-в конфиге сервера.
+Правишь любой файл на GitHub — в игре просто запусти установщик снова:
+`/tmp/inst.lua`, затем `reboot`.

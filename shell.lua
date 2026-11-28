@@ -1,63 +1,73 @@
--- shell.lua: простейшая консоль MyOS
-local shell = {}
+local computer = require("computer")
 
-function shell.start(gpu, net)
-  local w, h = gpu.getResolution()
-  local y = 5
-  local function prompt()
-    gpu.setForeground(0x5CC9E6)
-    gpu.set(2, y, "> ")
-    gpu.setForeground(0xFFFFFF)
-  end
+local commands = {}
 
-  gpu.set(2, 4, "Система готова. Команды: help, net, ping, exit")
-  prompt()
+commands.help = function()
+  print("MyOS commands:")
+  print("  help          - this list")
+  print("  ls            - list files in /myos")
+  print("  cat <file>    - show file contents")
+  print("  net <url>     - download text from url")
+  print("  ping          - check internet card")
+  print("  exit          - back to OpenOS")
+end
 
-  local line = ""
-  while true do
-    local event, _, char, code = computer.pullSignal()
-    if event == "key_down" then
-      if code == 28 then -- Enter
-        local cmd = line
-        line = ""
-        y = y + 1
-        if cmd == "help" then
-          gpu.set(2, y, "help  net <url>  ping  exit")
-          y = y + 1
-        elseif cmd:match("^net ") then
-          local url = cmd:sub(5)
-          local resp, err = net.request(url)
-          if resp then
-            gpu.set(2, y, ("Ответ: %s"):format(resp.body:sub(1, w - 4)))
-          else
-            gpu.set(2, y, "Ошибка: " .. tostring(err))
-          end
-          y = y + 1
-        elseif cmd == "ping" then
-          local resp, err = net.request("https://api.github.com/zen")
-          gpu.set(2, y, resp and "Сеть работает!" or ("Нет сети: " .. tostring(err)))
-          y = y + 1
-        elseif cmd == "exit" then
-          gpu.set(2, y, "Выключение...")
-          computer.shutdown()
-        elseif #cmd > 0 then
-          gpu.set(2, y, "Неизвестная команда")
-          y = y + 1
-        end
-        if y >= h - 1 then y = h - 2 end
-        prompt()
-      elseif code == 14 then -- Backspace
-        line = line:sub(1, -2)
-        gpu.set(4, y, string.rep(" ", w - 4))
-        gpu.set(4, y, line)
-      elseif char and char ~= "" and code ~= 0 then
-        if #line < w - 4 then
-          line = line .. char
-          gpu.set(4, y, line)
-        end
-      end
-    end
+commands.ls = function()
+  local fs = require("filesystem")
+  for name in fs.list("/myos") do
+    print(name)
   end
 end
 
-return shell
+commands.cat = function(args)
+  if not args[1] then print("Usage: cat <file>") return end
+  local path = "/myos/" .. args[1]
+  local file = io.open(path, "r")
+  if not file then print("File not found: " .. path) return end
+  for line in file:lines() do print(line) end
+  file:close()
+end
+
+commands.net = function(args)
+  if not args[1] then print("Usage: net <url>") return end
+  local ok, data = pcall(function()
+    local net = dofile("/myos/net.lua")
+    return net.get(args[1])
+  end)
+  if ok then print(data:sub(1, 500)) else print("ERROR: " .. tostring(data)) end
+end
+
+commands.ping = function()
+  local component = require("component")
+  if component.isAvailable("internet") then
+    print("Internet card: OK")
+  else
+    print("Internet card: NOT FOUND")
+  end
+end
+
+commands.exit = function()
+  os.exit()
+end
+
+print("MyOS v0.2 loaded. Type 'help' for commands.")
+
+while true do
+  io.write("MyOS> ")
+  io.flush()
+  local input = io.read()
+  if not input then break end
+  local args = {}
+  for arg in input:gmatch("%S+") do
+    args[#args + 1] = arg
+  end
+  if #args > 0 then
+    local cmd = table.remove(args, 1)
+    if commands[cmd] then
+      local ok, err = pcall(commands[cmd], args)
+      if not ok then print("ERROR: " .. tostring(err)) end
+    else
+      print("Unknown command: " .. cmd)
+    end
+  end
+end
