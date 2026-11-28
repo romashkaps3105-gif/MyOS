@@ -18,10 +18,10 @@ wget -f https://raw.githubusercontent.com/romashkaps3105-gif/MyOS/main/installer
 ## Структура
 
 ```
-installer/installer.lua   установщик (запускается из OpenOS)
-system/init.lua           точка входа ОС (главный цикл)
-system/net.lua            обёртка интернет-карты (HTTP + TCP)
-system/shell.lua          простая консоль: help, net, ping, exit
+installer.lua   установщик (запускается из OpenOS)
+init.lua           точка входа ОС (главный цикл)
+net.lua            обёртка интернет-карты (HTTP + TCP)
+shell.lua          простая консоль: help, net, ping, exit
 BIOS.lua                  опциональный BIOS для EEPROM (сетевая загрузка)
 ```
 
