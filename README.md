@@ -10,7 +10,7 @@
 3. После перезагрузки выполните одну команду (замените ТвойНик на свой):
 
 ```
-wget -f https://raw.githubusercontent.com/ТвойНик/MyOS/main/installer/installer.lua /tmp/inst.lua && /tmp/inst.lua
+wget -f https://raw.githubusercontent.com/romashkaps3105-gif/MyOS/main/installer/installer.lua /tmp/inst.lua && /tmp/inst.lua
 ```
 
 4. Компьютер перезагрузится и загрузится уже в MyOS.
