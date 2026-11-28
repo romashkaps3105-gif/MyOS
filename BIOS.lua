@@ -16,7 +16,7 @@ end
 local inet = component.proxy(addr)
 local chunks = {}
 for chunk in inet.request(
-  "https://raw.githubusercontent.com/ТвойНик/MyOS/main/system/init.lua"
+  "https://raw.githubusercontent.com/romaskaps3105-gif/MyOS/main/system/init.lua"
 ) do
   table.insert(chunks, chunk)
 end
